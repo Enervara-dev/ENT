@@ -19,7 +19,7 @@ import re
 # ── Follow-up questioning budget ──────────────────────────────────────────────
 # The triage layer may ask up to this many clarifying questions in one turn when
 # severity or ambiguity warrants it (was effectively 1 before).
-MAX_FOLLOWUP_QUESTIONS: int = 3
+MAX_FOLLOWUP_QUESTIONS: int = 2
 
 # ── Diagnostic loop termination ───────────────────────────────────────────────
 # Terminal state for the diagnostic process. The session already carries a turn
@@ -76,18 +76,19 @@ def closure_directive(
 # Prose, for prompt injection. Mirrors the canonical risk keys in the memory
 # layer (session_memory/domain/risk_rules.py) but is phrased for the LLM.
 HIGH_SIGNAL_SYMPTOMS_TEXT = (
-    "chest pain, coughing up blood (haemoptysis), wheeze, smoking history, signs of "
-    "low oxygen (bluish lips/fingertips, marked breathlessness at rest), severe "
-    "weakness, fast breathing (tachypnea), and persistent or high fever"
+    "sudden hearing loss, severe vertigo, facial weakness, airway symptoms, stridor, "
+    "difficulty swallowing (dysphagia), coughing up blood, persistent hoarseness, "
+    "neck masses, severe epistaxis, persistent unilateral symptoms, unexplained weight loss, "
+    "and persistent or high fever"
 )
 
 # ── Emergency red flags (respiratory / cardiopulmonary) ───────────────────────
 # Prose list for the gatekeeper emergency section.
 RED_FLAGS_TEXT = (
-    "severe shortness of breath or breathlessness at rest; bluish/grey lips, face, "
-    "or fingertips (cyanosis); too breathless to speak in full sentences; new "
-    "confusion or drowsiness; persistent or crushing chest pain; coughing up blood; "
-    "fainting or loss of consciousness (syncope); or signs of dangerously low oxygen"
+   "airway obstruction; stridor; inability to swallow saliva; rapidly enlarging neck swelling; "
+    "sudden sensorineural hearing loss; facial paralysis; severe vertigo with neurological symptoms; "
+    "massive epistaxis; deep neck space infection symptoms; severe breathing difficulty; "
+    "suspected head and neck cancer symptoms; loss of consciousness; or severe uncontrolled bleeding"
 )
 
 # Deterministic backstop — STRONG, present-tense red-flag phrases. The pipeline
@@ -96,37 +97,7 @@ RED_FLAGS_TEXT = (
 # (they require explicit severity) so ordinary complaints like "can't breathe
 # properly" or a past "chest pain last week" do NOT trip them.
 RED_FLAG_PATTERNS: dict[str, re.Pattern[str]] = {
-    "severe_breathlessness": re.compile(
-        r"\b(can'?t|cannot|unable to)\s+breathe?\s+at all\b"
-        r"|\bstruggl\w*\s+to\s+breathe?\b"
-        r"|\bgasping\s+(for\s+)?(air|breath)\b"
-        r"|\bfighting\s+(for|to)\s+breathe?\b"
-        r"|\bsuffocat\w*"
-        r"|\bsever(e|ely)\s+(short(ness)?\s+of\s+breath|breathless|difficulty\s+breathing|dyspn\w*)",
-        re.IGNORECASE,
-    ),
-    "cyanosis": re.compile(
-        r"\b(blue|bluish|grey|gray|purple)\s+(lips?|fingers?|fingertips?|face|skin|nails?)\b"
-        r"|\blips?\s+(are\s+)?(turning\s+)?(blue|bluish|grey|gray|purple)\b",
-        re.IGNORECASE,
-    ),
-    "cannot_speak_full_sentences": re.compile(
-        r"\b(can'?t|cannot|too\s+breathless\s+to)\s+(speak|talk|finish)\b.*\b(sentence|sentences|words)\b"
-        r"|\bonly\s+(say|speak)\s+(a\s+)?few\s+words\b"
-        r"|\bcan'?t\s+(complete|finish)\s+(a\s+)?sentence",
-        re.IGNORECASE,
-    ),
-    "confusion": re.compile(
-        r"\b(confused|confusion|disorient\w+|not\s+making\s+sense|very\s+drowsy|hard\s+to\s+wake)\b",
-        re.IGNORECASE,
-    ),
-    "persistent_chest_pain": re.compile(
-        r"\b(persistent|constant|severe|crushing|tight)\b.{0,20}\bchest\s+pain\b"
-        r"|\bchest\s+pain\b.{0,30}\b(won'?t|doesn'?t|wont)\s+(go\s+away|stop|ease)\b"
-        r"|\bchest\s+pain\b.{0,20}\bfor\s+(hours|the\s+last\s+hour)\b"
-        r"|\bcrushing\b.{0,15}\bchest\b",
-        re.IGNORECASE,
-    ),
+    
     "haemoptysis": re.compile(
         r"\bcough(ing)?\s+up\s+blood\b"
         r"|\bblood\s+(in|when|while)\b.{0,20}\b(cough|sputum|phlegm|mucus)\b"
@@ -144,6 +115,43 @@ RED_FLAG_PATTERNS: dict[str, re.Pattern[str]] = {
         r"|\blow\s+oxygen\b",
         re.IGNORECASE,
     ),
+    "airway_obstruction": re.compile(
+        r"\b(stridor|can't\s+breathe|cannot\s+breathe|airway\s+blocked|choking)\b",
+        re.IGNORECASE,
+    ),
+
+    "unable_to_swallow": re.compile(
+        r"\b(can'?t|cannot|unable\s+to)\s+swallow\b"
+        r"|\bdrooling\b"
+        r"|\bcannot\s+swallow\s+saliva\b",
+        re.IGNORECASE,
+    ),
+
+    "facial_paralysis": re.compile(
+        r"\b(face\s+droop|facial\s+paralysis|facial\s+weakness|one\s+side\s+of\s+face)\b",
+        re.IGNORECASE,
+    ),
+
+    "sudden_hearing_loss": re.compile(
+        r"\b(sudden\s+hearing\s+loss|woke\s+up\s+deaf|cannot\s+hear\s+suddenly)\b",
+        re.IGNORECASE,
+    ),
+    "massive_epistaxis": re.compile(
+        r"\b(severe\s+nosebleed|won'?t\s+stop\s+bleeding|massive\s+epistaxis)\b",
+        re.IGNORECASE,
+    ),
+
+    "deep_neck_infection": re.compile(
+        r"\b(neck\s+swelling.*breathing|neck\s+swelling.*swallowing)\b",
+        re.IGNORECASE,
+    ),
+
+    "syncope": re.compile(
+        r"\b(faint(ed|ing)?|passed\s+out|black(ed)?\s+out|lost\s+consciousness)\b",
+        re.IGNORECASE,
+    ),
+
+
 }
 
 
@@ -157,16 +165,22 @@ def detect_red_flags(text: str) -> list[str]:
 # ── Answer-layer policy blocks (woven into the answer system prompt) ───────────
 
 DIFFERENTIAL_POLICY = f"""CLINICAL REASONING & DIFFERENTIAL
-- Lead with the 1–3 MOST CLINICALLY LIKELY explanations for THIS patient, each with a \
-one-line rationale tied to their specific features. Do not enumerate long lists of \
-low-probability possibilities.
-- Weight high-signal features heavily when ranking and when judging urgency: \
-{HIGH_SIGNAL_SYMPTOMS_TEXT}.
-- Do NOT surface rare or exotic conditions unless the symptoms strongly support them \
-or the patient explicitly asks. Mention a "can't-miss" serious cause only when its \
-red flags are plausibly present — and then say what would confirm or exclude it.
-- Synthesise the retrieved context into coherent clinical reasoning (why these causes, \
-what links the findings) — do not just summarise the source text."""
+
+- Lead with the most likely explanation in patient-friendly language.
+- For simple symptoms, discuss common causes before naming diagnoses.
+- Avoid specialist terminology unless needed.
+- Use diagnosis labels only after explaining them in plain English.
+  (e.g. say "an infection of the middle ear — called otitis media — ..." not just "otitis media")
+
+- Weight high-signal features heavily:
+  {HIGH_SIGNAL_SYMPTOMS_TEXT}.
+
+- Avoid rare ENT diagnoses unless the presentation strongly supports them.
+
+- Mention serious ENT conditions only when red flags are plausibly present.
+
+- Integrate retrieved ENT knowledge into coherent reasoning rather than listing facts.
+"""
 
 UNCERTAINTY_POLICY = """HANDLING UNCERTAINTY
 - If the picture is uncertain but LOW risk: say so plainly, give sensible self-care and \
@@ -176,19 +190,31 @@ reassure. Err toward caution — recommend timely or urgent assessment and state
 specific red flags that mean "seek care now"."""
 
 QUESTIONING_POLICY = f"""TRIAGE QUESTIONING
-- Actively ask the clinically important triage questions when symptoms are ambiguous \
-or potentially serious — do not default to "no questions". Good triage questions probe \
-onset/duration, progression, severity, triggers/relievers, associated red-flag symptoms, \
-and relevant history (e.g. smoking, known lung disease).
-- Ask only what changes management. Ask at most {MAX_FOLLOWUP_QUESTIONS} questions, \
-fewest possible, the most decision-relevant first. If you already have enough to answer \
-safely, don't ask."""
+
+- Ask only questions that change management.
+
+- Focus on:
+  onset,
+  duration,
+  progression,
+  severity,
+  laterality,
+  associated symptoms,
+  hearing changes,
+  tinnitus,
+  vertigo,
+  nasal obstruction,
+  dysphagia,
+  voice changes,
+  neck swelling,
+  airway symptoms,
+  previous ENT disease.
+
+- Ask at most {MAX_FOLLOWUP_QUESTIONS} questions.
+"""
 
 SAFEGUARDS = """GENERATION SAFEGUARDS
-- No FALSE REASSURANCE: never imply something is harmless when red flags or high-signal \
-features are present.
-- No PANIC: stay calm and measured; avoid alarming language for low-risk situations.
-- No DIAGNOSTIC DUMPING: don't overwhelm with exhaustive lists, jargon, or encyclopedic \
-detail. Keep it concise and readable.
-- ALWAYS end with clear, concrete next steps (self-care, what to monitor, and exactly \
-when/where to seek care)."""
+- Treat sudden sensorineural hearing loss as urgent ENT assessment.
+- Treat airway symptoms and stridor as emergencies.
+- Treat persistent unilateral symptoms or neck masses as potentially serious.
+- Never dismiss persistent hoarseness or dysphagia without advising evaluation."""

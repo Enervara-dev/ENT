@@ -33,6 +33,14 @@ from .domain import (
     SEX_RE,
     SYMPTOM_PATTERNS,
     TRIGGER_PATTERNS,
+
+    # ENT-specific (only if defined in domain)
+    HEARING_SYMPTOM_PATTERNS,
+    VESTIBULAR_SYMPTOM_PATTERNS,
+    NASAL_SYMPTOM_PATTERNS,
+    THROAT_SYMPTOM_PATTERNS,
+    NECK_FINDING_PATTERNS,
+    LATERALITY_PATTERNS,
 )
 from .models import Message, RiskLevel, Role, SessionMemory, StructuredState
 
@@ -110,21 +118,42 @@ def _max_risk(a: RiskLevel, b: RiskLevel) -> RiskLevel:
 
 @dataclass
 class RawEntities:
-    symptoms:           list[str] = field(default_factory=list)
-    conditions:         list[str] = field(default_factory=list)
+    symptoms: list[str] = field(default_factory=list)
+    conditions: list[str] = field(default_factory=list)
     chronic_conditions: list[str] = field(default_factory=list)
-    allergies:          list[str] = field(default_factory=list)
-    drugs:              list[str] = field(default_factory=list)
-    severity:           list[str] = field(default_factory=list)
-    duration:           list[str] = field(default_factory=list)
-    triggers:           list[str] = field(default_factory=list)
-    demographics:       dict[str, Any] = field(default_factory=dict)
-    preferences:        dict[str, Any] = field(default_factory=dict)
-    risk_level:         RiskLevel = RiskLevel.NONE
+    allergies: list[str] = field(default_factory=list)
+    drugs: list[str] = field(default_factory=list)
+    severity: list[str] = field(default_factory=list)
+    duration: list[str] = field(default_factory=list)
+    triggers: list[str] = field(default_factory=list)
+
+    # ENT-specific
+    hearing_symptoms: list[str] = field(default_factory=list)
+    vestibular_symptoms: list[str] = field(default_factory=list)
+    nasal_symptoms: list[str] = field(default_factory=list)
+    throat_symptoms: list[str] = field(default_factory=list)
+    neck_findings: list[str] = field(default_factory=list)
+    laterality: list[str] = field(default_factory=list)
+
+    demographics: dict[str, Any] = field(default_factory=dict)
+    preferences: dict[str, Any] = field(default_factory=dict)
+
+    risk_level: RiskLevel = RiskLevel.NONE
 
     def all_named_entities(self) -> list[str]:
         """Flat list of all recognised medical terms for discussed_entities."""
-        return self.symptoms + self.conditions + self.drugs + self.chronic_conditions + self.allergies
+        return (
+    self.symptoms
+    + self.conditions
+    + self.drugs
+    + self.chronic_conditions
+    + self.allergies
+    + self.hearing_symptoms
+    + self.vestibular_symptoms
+    + self.nasal_symptoms
+    + self.throat_symptoms
+    + self.neck_findings
+)
 
 def extract_entities(text: str, message: Message | None = None) -> RawEntities:
     symptoms   = _match_patterns(text, SYMPTOM_PATTERNS)
@@ -133,6 +162,12 @@ def extract_entities(text: str, message: Message | None = None) -> RawEntities:
     allergies  = _match_patterns(text, ALLERGY_PATTERNS)
     drugs      = _match_patterns(text, DRUG_PATTERNS)
     severity   = _match_patterns(text, SEVERITY_PATTERNS)
+    hearing_symptoms = _match_patterns(text, HEARING_SYMPTOM_PATTERNS)
+    vestibular_symptoms = _match_patterns(text, VESTIBULAR_SYMPTOM_PATTERNS)
+    nasal_symptoms = _match_patterns(text, NASAL_SYMPTOM_PATTERNS)
+    throat_symptoms = _match_patterns(text, THROAT_SYMPTOM_PATTERNS)
+    neck_findings = _match_patterns(text, NECK_FINDING_PATTERNS)
+    laterality = _match_patterns(text, LATERALITY_PATTERNS)
 
     duration = [m.group(0).strip() for m in DURATION_RE.finditer(text)]
     triggers = _match_patterns(text, TRIGGER_PATTERNS)
@@ -153,17 +188,25 @@ def extract_entities(text: str, message: Message | None = None) -> RawEntities:
     risk = _max_risk(msg_risk, symptom_risk)
 
     return RawEntities(
-        symptoms=symptoms,
-        conditions=conditions,
-        chronic_conditions=chronic,
-        allergies=allergies,
-        drugs=drugs,
-        severity=severity,
-        duration=duration,
-        triggers=triggers,
-        demographics=demo,
-        risk_level=risk
-    )
+    symptoms=symptoms,
+    conditions=conditions,
+    chronic_conditions=chronic,
+    allergies=allergies,
+    drugs=drugs,
+    severity=severity,
+    duration=duration,
+    triggers=triggers,
+
+    hearing_symptoms=hearing_symptoms,
+    vestibular_symptoms=vestibular_symptoms,
+    nasal_symptoms=nasal_symptoms,
+    throat_symptoms=throat_symptoms,
+    neck_findings=neck_findings,
+    laterality=laterality,
+
+    demographics=demo,
+    risk_level=risk
+)
 
 def update_preferences(state: StructuredState, patch: RawEntities) -> dict[str, Any]:
     merged = dict(state.preferences or {})
@@ -182,6 +225,29 @@ def merge_state(existing: StructuredState, patch: RawEntities) -> StructuredStat
     data.severity = _deduplicate(data.severity + patch.severity)
     data.duration = _deduplicate(data.duration + patch.duration)
     data.triggers = _deduplicate(data.triggers + patch.triggers)
+    data.hearing_symptoms = _deduplicate(
+    data.hearing_symptoms + patch.hearing_symptoms
+    )
+
+    data.vestibular_symptoms = _deduplicate(
+    data.vestibular_symptoms + patch.vestibular_symptoms
+    )
+
+    data.nasal_symptoms = _deduplicate(
+    data.nasal_symptoms + patch.nasal_symptoms
+    )
+
+    data.throat_symptoms = _deduplicate(
+    data.throat_symptoms + patch.throat_symptoms
+    )
+
+    data.neck_findings = _deduplicate(
+    data.neck_findings + patch.neck_findings
+    )
+
+    data.laterality = _deduplicate(
+    data.laterality + patch.laterality
+    )
 
     for k, v in patch.demographics.items():
         data.demographics[k] = v
@@ -197,7 +263,7 @@ def merge_state(existing: StructuredState, patch: RawEntities) -> StructuredStat
     data.risk_level = _max_risk(data.risk_level, patch.risk_level)
 
     data.discussed_entities = _deduplicate(
-        data.discussed_entities + patch.all_named_entities()
+     data.discussed_entities + patch.all_named_entities()
     )
 
     return data

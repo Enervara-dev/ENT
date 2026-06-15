@@ -25,10 +25,13 @@ query-understanding layer reads from.
 # single edit needed to extend the taxonomy.
 QUERY_TYPES: list[tuple[str, str]] = [
     ("SYMPTOM_QUERY",      "symptom_query"),
-    ("DRUG_INTERACTION",   "drug_interaction"),
+    ("MEDICATION_QUERY",   "medication_query"),
     ("DIAGNOSIS",          "diagnosis"),
-    ("GUIDELINE",          "guideline"),
-    ("LAB_INTERPRETATION", "lab_interpretation"),
+    ("TREATMENT",          "treatment"),
+    ("PROCEDURE_QUERY",    "procedure_query"),
+    ("HEARING_QUERY",      "hearing_query"),
+    ("VERTIGO_QUERY",      "vertigo_query"),
+    ("IMAGING_QUERY",      "imaging_query"),
     ("PROGNOSIS",          "prognosis"),
     ("OUT_OF_CONTEXT",     "out_of_context"),
     ("UNKNOWN",            "unknown"),
@@ -43,81 +46,153 @@ DEFAULT_QUERY_TYPE: str = "unknown"
 # registry builder). Edit `priority_entity_types`, `graph_hops`, and `goal`
 # per specialty.
 QUERY_TUNING: dict[str, dict] = {
+
     "symptom_query": dict(
-        vector_top_k          = 15,      # oversample before reranker
-        reranker_top_k        = 5,
-        graph_hops            = 1,
-        graph_enabled         = True,
-        priority_entity_types = ["disease", "symptom", "syndrome"],
-        goal                  = "cause identification",
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "disease",
+            "symptom",
+            "clinical_finding",
+            "hearing_disorder",
+            "vestibular_disorder",
+        ],
+        goal="symptom assessment",
     ),
-    "drug_interaction": dict(
-        vector_top_k          = 15,      # wider net for drug combos
-        reranker_top_k        = 5,
-        graph_hops            = 2,       # 2-hop to find indirect interactions
-        graph_enabled         = True,
-        priority_entity_types = ["drug", "drug_class", "mechanism", "side_effect"],
-        goal                  = "interaction and risk",
-        boost_drug_pairs      = True,
+
+    "medication_query": dict(
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=2,
+        graph_enabled=True,
+        priority_entity_types=[
+            "drug",
+            "drug_class",
+            "intervention",
+        ],
+        goal="medication information and safety",
+        boost_drug_pairs=True,
     ),
+
     "diagnosis": dict(
-        vector_top_k          = 15,
-        reranker_top_k        = 5,
-        graph_hops            = 1,
-        graph_enabled         = False,   # summary-driven, graph less important
-        priority_entity_types = ["disease", "syndrome", "condition", "disorder"],
-        goal                  = "clear explanation / definition",
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "disease",
+            "syndrome",
+            "clinical_finding",
+        ],
+        goal="condition explanation",
     ),
-    "guideline": dict(
-        vector_top_k          = 20,      # deepest retrieval
-        reranker_top_k        = 7,       # keep more for structured protocols
-        graph_hops            = 1,
-        graph_enabled         = True,
-        priority_entity_types = ["procedure", "drug", "treatment", "protocol", "therapy"],
-        goal                  = "structured clinical protocol",
+
+    "treatment": dict(
+        vector_top_k=20,
+        reranker_top_k=7,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "drug",
+            "procedure",
+            "intervention",
+        ],
+        goal="treatment recommendations",
     ),
-    "lab_interpretation": dict(
-        vector_top_k          = 15,
-        reranker_top_k        = 5,
-        graph_hops            = 1,
-        graph_enabled         = True,
-        priority_entity_types = ["test", "lab_value", "biomarker", "threshold"],
-        goal                  = "lab result interpretation",
+
+    "procedure_query": dict(
+        vector_top_k=20,
+        reranker_top_k=7,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "procedure",
+            "surgical_procedure",
+            "anatomical_entity",
+        ],
+        goal="procedure explanation",
     ),
+
+    "hearing_query": dict(
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=2,
+        graph_enabled=True,
+        priority_entity_types=[
+            "hearing_disorder",
+            "test",
+            "medical_device",
+        ],
+        goal="hearing assessment and interpretation",
+    ),
+
+    "vertigo_query": dict(
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=2,
+        graph_enabled=True,
+        priority_entity_types=[
+            "vestibular_disorder",
+            "symptom",
+            "test",
+        ],
+        goal="vertigo evaluation",
+    ),
+
+    "imaging_query": dict(
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "imaging",
+            "anatomical_entity",
+            "tumor",
+        ],
+        goal="imaging interpretation",
+    ),
+
     "prognosis": dict(
-        vector_top_k          = 15,
-        reranker_top_k        = 5,
-        graph_hops            = 1,
-        graph_enabled         = True,
-        priority_entity_types = ["outcome", "risk_factor", "survival", "mortality", "disease"],
-        goal                  = "future risk / survival estimate",
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[
+            "disease",
+            "risk_factor",
+            "complication",
+        ],
+        goal="outcome and future risk",
     ),
+
     "out_of_context": dict(
-        vector_top_k          = 0,
-        reranker_top_k        = 0,
-        graph_hops            = 0,
-        graph_enabled         = False,
-        priority_entity_types = [],
-        goal                  = "reject out of context / gibberish queries",
+        vector_top_k=0,
+        reranker_top_k=0,
+        graph_hops=0,
+        graph_enabled=False,
+        priority_entity_types=[],
+        goal="reject out of scope queries",
     ),
+
     "unknown": dict(
-        vector_top_k          = 15,
-        reranker_top_k        = 5,
-        graph_hops            = 1,
-        graph_enabled         = True,
-        priority_entity_types = [],
-        goal                  = "general medical answer",
+        vector_top_k=15,
+        reranker_top_k=5,
+        graph_hops=1,
+        graph_enabled=True,
+        priority_entity_types=[],
+        goal="general ENT answer",
     ),
 }
-
 
 # ── Gatekeeper intent → query-type value ──────────────────────────────────────
 # Intents intentionally omitted (greeting, followup_query, emergency, unknown)
 # are short-circuited or routed to NO_RETRIEVAL/MEMORY_FIRST before a QueryType
 # is consulted, so the absence of a mapping is the correct signal.
 INTENT_TO_QUERYTYPE: dict[str, str] = {
-    "symptom_query":    "symptom_query",
-    "diagnosis_query":  "diagnosis",
-    "medication_query": "drug_interaction",
-    "treatment_query":  "guideline",
-}
+     "symptom_query": "symptom_query",
+    "diagnosis_query": "diagnosis",
+    "medication_query": "medication_query",
+    "treatment_query": "treatment",
+    "procedure_query": "procedure_query",}

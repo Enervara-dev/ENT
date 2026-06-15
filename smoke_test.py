@@ -176,17 +176,17 @@ def test_domain():
         closure_directive, ASSESSMENT_READY_INSTRUCTION, NO_RETRIEVAL_CONCLUDE_INSTRUCTION,
         MAX_DIAGNOSTIC_TURNS,
     )
-    R.check("retrieval namespace = pulmonology_v1", PINECONE_NAMESPACE == "pulmonology_v1", PINECONE_NAMESPACE)
+    R.check("retrieval namespace = ent", PINECONE_NAMESPACE == "ent", PINECONE_NAMESPACE)
     R.check("scope threshold = 75", PULMONOLOGY_RELEVANCE_THRESHOLD == 75)
     R.check("max diagnostic turns = 2", MAX_DIAGNOSTIC_TURNS == 2)
     R.check("gatekeeper prompt has relevance rubric + red flags + terminal state",
             all(s in GATEKEEPER_SYSTEM_PROMPT for s in
-                ("pulmonology_relevance", "RESPIRATORY / CARDIOPULMONARY RED FLAGS", "assessment_ready")))
+                ("pulmonology_relevance", "ENT EMERGENCIES", "assessment_ready")))
     crit = compose_system_prompt(query_type="symptom_query", risk_level="critical", has_name=False)
     R.check("critical answer prompt = structured emergency",
             "EMERGENCY RESPONSE STRUCTURE" in crit and "POSSIBLE SERIOUS CAUSES" in crit)
     pulm = compose_system_prompt(query_type="symptom_query", risk_level="none", has_name=False)
-    R.check("answer prompt is pulmonology-tuned", "pulmonology" in pulm.lower())
+    R.check("answer prompt is ENT-tuned", any(x in pulm.lower() for x in ("ent", "otolaryngology")))
     # red flag detection
     R.check("red flag: coughing up blood", detect_red_flags("I am coughing up blood") == ["haemoptysis"])
     R.check("red flag: NOT tripped by mild 'cant breathe properly'",

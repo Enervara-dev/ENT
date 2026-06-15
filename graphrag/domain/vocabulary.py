@@ -20,12 +20,13 @@ GRAPH_NODE_LABEL: str = "Entity"
 # this namespace — the data must be ingested into it
 # (e.g. `python ingest_pinecone.py --namespace pulmonology_v1`). Change this when
 # retargeting to another specialty's index slice.
-PINECONE_NAMESPACE: str = "pulmonology_v1"
+PINECONE_NAMESPACE: str = "ent"
 
-# Minimum pulmonology-relevance score (0–100, produced by the gatekeeper) a
+# Minimum ENT-relevance score (0–100, produced by the gatekeeper) a
 # non-greeting / non-follow-up query must reach to be answered. Below this the
 # pipeline restricts the query as out-of-specialty.
-PULMONOLOGY_RELEVANCE_THRESHOLD: int = 75
+ENT_RELEVANCE_THRESHOLD: int = 75
+PULMONOLOGY_RELEVANCE_THRESHOLD: int = ENT_RELEVANCE_THRESHOLD
 
 # Default human-readable answer goal when no per-type goal is supplied.
 DEFAULT_ANSWER_GOAL: str = "provide a medical answer"

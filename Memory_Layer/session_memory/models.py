@@ -81,6 +81,25 @@ class StructuredState(BaseModel):
     duration:           list[str]       = Field(default_factory=list)
     triggers:           list[str]       = Field(default_factory=list)  # when symptoms occur/worsen
     demographics:       dict[str, Any]  = Field(default_factory=dict)  # {age, sex, weight, …}
+    laterality: list[str] = Field(default_factory=list)
+
+    hearing_symptoms: list[str] = Field(default_factory=list)
+    vestibular_symptoms: list[str] = Field(default_factory=list)
+
+    ear_conditions: list[str] = Field(default_factory=list)
+
+    nasal_symptoms: list[str] = Field(default_factory=list)
+    sinus_conditions: list[str] = Field(default_factory=list)
+
+    throat_symptoms: list[str] = Field(default_factory=list)
+    voice_symptoms: list[str] = Field(default_factory=list)
+
+    neck_findings: list[str] = Field(default_factory=list)
+
+    ent_procedures: list[str] = Field(default_factory=list)
+    ent_tests: list[str] = Field(default_factory=list)
+
+    red_flag_features: list[str] = Field(default_factory=list)
 
     # ── Conversation intent & goal ───────────────────────────────────────
     active_task:        str | None      = None   # e.g. "symptom_query", "guideline"

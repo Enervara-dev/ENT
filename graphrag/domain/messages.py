@@ -16,9 +16,9 @@ REFUSAL_MESSAGE: str = (
 # Returned when a query is medical but falls below the pulmonology relevance
 # threshold (see vocabulary.PULMONOLOGY_RELEVANCE_THRESHOLD).
 OUT_OF_SCOPE_MESSAGE: str = (
-    "🫁 I'm focused on pulmonology and respiratory medicine, so I can't help "
-    "with that one. Please ask about a lung or breathing-related concern "
-    "(e.g. cough, breathlessness, asthma, COPD, chest infections)."
+    "🫁 I'm focused on ENT, so I can't help "
+    "with that one. Please ask about a ear, nose, throat or breathing-related concern "
+    "(e.g. ear pain, hearing loss, tinnitus, dizziness, sinus issues, throat pain, voice changes, breathing issues)."
 )
 
 # Returned when the gatekeeper detects an emergency red-flag.

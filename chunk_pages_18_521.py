@@ -1,9 +1,9 @@
 """
-Chunk the Oxford Handbook of Respiratory Medicine over pages 27–845.
+Chunk the Oxford Handbook of Respiratory Medicine over pages 18–521.
 
 Page numbers are 1-based PHYSICAL PDF pages, inclusive (same convention as
 chunker.py --start-page/--end-page). The handbook front-matter ends and
-clinical content begins around p.27; p.845 is the last content page before the
+clinical content begins around p.18; p.521 is the last content page before the
 index, so this range is the body of the book.
 
 THREE MODES (cost-safe by default):
@@ -17,15 +17,15 @@ THREE MODES (cost-safe by default):
                       micro-chunks (text + >=3 entities + relations). Deletes the
                       throwaway output's resume markers so it never taints --full.
 
-  --full              REAL paid run over pages 27–845 → chunks/<version>/.
+  --full              REAL paid run over pages 18–521 → chunks/<version>/.
                       Resumable: already-processed blocks are skipped on re-run.
 
 Usage:
-    python chunk_pages_27_845.py                 # plan only (free)
-    python chunk_pages_27_845.py --smoke         # validate on pages 27–31 (cheap)
-    python chunk_pages_27_845.py --smoke --smoke-pages 8
-    python chunk_pages_27_845.py --full          # the real run → chunks/v1/
-    python chunk_pages_27_845.py --full --version v2
+    python chunk_pages_18_521.py                 # plan only (free)
+    python chunk_pages_18_521.py --smoke         # validate on pages 18–22 (cheap)
+    python chunk_pages_18_521.py --smoke --smoke-pages 8
+    python chunk_pages_18_521.py --full          # the real run → chunks/v1/
+    python chunk_pages_18_521.py --full --version v2
 """
 
 import sys
@@ -34,6 +34,7 @@ import argparse
 import logging
 import math
 import shutil
+import pathlib
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.resolve()
@@ -50,10 +51,10 @@ for _stream in (sys.stdout, sys.stderr):
         pass
 
 # ── Config ───────────────────────────────────────────────────────────────────
-START_PAGE = 27
-END_PAGE = 845
+START_PAGE = 18
+END_PAGE = 521
 DEFAULT_VERSION = "v1"
-SMOKE_VERSION = "_smoke_27_845"
+SMOKE_VERSION = "_smoke_18_521"
 DATASET_DIR = PROJECT_ROOT / "dataset"
 
 # ⚠️ SET THESE to the true source recency (used for scientific-recency ranking,
@@ -71,10 +72,10 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     handlers=[
         logging.StreamHandler(sys.stdout),
-        logging.FileHandler(LOG_DIR / "chunk_27_845.log", encoding="utf-8"),
+        logging.FileHandler(LOG_DIR / "chunk_18_521.log", encoding="utf-8"),
     ],
 )
-logger = logging.getLogger("chunk_27_845")
+logger = logging.getLogger("chunk_18_521")
 
 from chunking.pipeline.manager import DocumentProcessingPipeline, BATCH_SIZE, MAX_WORKERS  # noqa: E402
 from chunking.loaders.pdf_loader import PDFLoader  # noqa: E402
@@ -267,7 +268,7 @@ def run_pipeline(full: bool, version: str, smoke_pages: int):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Chunk the handbook over pages 27–845 (plan / smoke / full).")
+        description="Chunk the handbook over pages 18–521 (plan / smoke / full).")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--plan", action="store_true",
                       help="FREE: analyse the range, report blocks/batches. Default.")
@@ -278,7 +279,7 @@ def main():
     ap.add_argument("--version", default=DEFAULT_VERSION,
                     help="Output version tag for the full run (default: v1).")
     ap.add_argument("--smoke-pages", type=int, default=5,
-                    help="Pages from p.27 the smoke test reads (default: 5).")
+                    help="Pages from p.18 the smoke test reads (default: 5).")
     args = ap.parse_args()
 
     # Fail fast on bad config before any paid work (skip for the free plan).

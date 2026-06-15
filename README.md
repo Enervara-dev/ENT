@@ -23,7 +23,7 @@ unchanged.
 
 ```
 ├── chunker.py                # generic entry point — processes every PDF in dataset/
-├── chunk_pages_27_845.py     # example: plan/smoke/full run over a page range
+├── chunk_pages_18_521.py     # example: plan/smoke/full run over a page range
 ├── .env.example              # copy to .env and add GEMINI_API_KEY
 ├── dataset/                  # ← drop your source PDFs here
 └── chunking/
@@ -60,7 +60,7 @@ Copy-Item .env.example .env   # then edit .env and set GEMINI_API_KEY
 ```powershell
 python chunker.py
 python chunker.py --version v2                  # tag a different output version
-python chunker.py --start-page 27 --end-page 845  # inclusive page range
+python chunker.py --start-page 18 --end-page 521  # inclusive page range
 ```
 
 Results land under `chunks/`:

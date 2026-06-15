@@ -156,3 +156,42 @@ NAME_STOPWORDS: frozenset[str] = frozenset({
     "afraid", "unsure", "unable", "old", "young", "new", "sorry", "sure",
     "really", "always", "never", "still", "just", "also", "very",
 })
+
+
+# ── ENT-specific patterns ─────────────────────────────────────────────────────
+
+HEARING_SYMPTOM_PATTERNS: dict[str, list[str]] = {
+    "hearing_loss":   [r"\bhearing loss\b", r"\bdeaf(ness)?\b", r"\bhard of hearing\b", r"\bcan'?t hear\b"],
+    "tinnitus":       [r"\btinnitus\b", r"\bring(ing)? in (the )?ear(s)?\b", r"\bbuzz(ing)? in (the )?ear(s)?\b"],
+    "ear_pain":       [r"\bear pain\b", r"\bearache\b", r"\bpain in (the )?ear(s)?\b", r"\botalgia\b"],
+    "ear_discharge":  [r"\bear discharge\b", r"\bear fluid\b", r"\bfluid from (the )?ear(s)?\b", r"\botorrhea\b"],
+}
+
+VESTIBULAR_SYMPTOM_PATTERNS: dict[str, list[str]] = {
+    "vertigo":        [r"\bvertigo\b", r"\bspinning sensation\b", r"\broom is spinning\b"],
+    "dizziness":      [r"\bdizzy\b", r"\bdizziness\b", r"\blighthead(edness)?\b"],
+    "imbalance":      [r"\bimbalance\b", r"\bunstead(iness)?\b", r"\boff balance\b", r"\bcan'?t walk straight\b"],
+}
+
+NASAL_SYMPTOM_PATTERNS: dict[str, list[str]] = {
+    "nasal_obstruction": [r"\bnasal (obstruction|blockage)\b", r"\bblocked nose\b", r"\bstuffy nose\b", r"\bcongested nose\b"],
+    "rhinorrhea":         [r"\brhinorrh?oea\b", r"\brunny nose\b", r"\bnose running\b", r"\bnasal discharge\b"],
+    "epistaxis":          [r"\bepistaxis\b", r"\bnosebleed(s)?\b", r"\bbleeding (from )?(the )?nose\b"],
+}
+
+THROAT_SYMPTOM_PATTERNS: dict[str, list[str]] = {
+    "sore_throat":    [r"\bsore throat\b", r"\bthroat pain\b", r"\bthroat ache\b", r"\bpharyngitis\b"],
+    "dysphagia":      [r"\bdysphagia\b", r"\bdifficulty swallowing\b", r"\bpainful swallowing\b", r"\bswallow difficulty\b"],
+    "hoarseness":     [r"\bhoarse(ness)?\b", r"\blost my voice\b", r"\bvoice change(s)?\b", r"\bdysphonia\b"],
+}
+
+NECK_FINDING_PATTERNS: dict[str, list[str]] = {
+    "neck_swelling":  [r"\bneck swelling\b", r"\bswollen neck\b", r"\bneck lump\b", r"\bneck mass\b", r"\bswollen gland(s)? in (the )?neck\b"],
+}
+
+LATERALITY_PATTERNS: dict[str, list[str]] = {
+    "left":           [r"\bleft\b", r"\bl\.?\s*ear\b", r"\bl\.?\s*nostril\b"],
+    "right":          [r"\bright\b", r"\br\.?\s*ear\b", r"\br\.?\s*nostril\b"],
+    "bilateral":      [r"\bbilateral\b", r"\bboth sides\b", r"\bboth ears\b", r"\bboth nostrils\b"],
+}
+
